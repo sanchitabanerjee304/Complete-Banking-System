@@ -10,10 +10,13 @@ const transactionRoutes = require("./routes/transaction.routes");
 
 const app = express();
 
-// CORS
+// CORS - Allow local and deployed frontend
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: [
+      "http://localhost:5173",
+      "https://vaultiq-frontend-ten.vercel.app",
+    ],
     credentials: true,
   })
 );
@@ -21,6 +24,18 @@ app.use(
 // Middleware
 app.use(express.json());
 app.use(cookieParser());
+
+// Root route
+app.get("/", (req, res) => {
+  res.send("VaultIQ backend is running");
+});
+
+// Health check
+app.get("/api/health", (req, res) => {
+  res.status(200).json({
+    message: "VaultIQ backend is running",
+  });
+});
 
 // Swagger documentation
 app.use(
@@ -37,12 +52,5 @@ app.use("/api/accounts", accountRouter);
 
 // Transaction routes
 app.use("/api/transactions", transactionRoutes);
-
-// Health check
-app.get("/api/health", (req, res) => {
-  return res.status(200).json({
-    message: "VaultIQ backend is running",
-  });
-});
 
 module.exports = app;
