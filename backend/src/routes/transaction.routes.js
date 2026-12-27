@@ -9,6 +9,7 @@ const authMiddleware = require(
 );
 
 const router = express.Router();
+
 /**
  * @swagger
  * tags:
@@ -16,11 +17,12 @@ const router = express.Router();
  *   description: Deposit, withdrawal, transfer and transaction history
  */
 
+
 /**
  * @swagger
  * /api/transactions/deposit:
  *   post:
- *     summary: Deposit money into an account
+ *     summary: Deposit money into logged-in user's account
  *     tags: [Transactions]
  *     security:
  *       - cookieAuth: []
@@ -30,10 +32,9 @@ const router = express.Router();
  *         application/json:
  *           schema:
  *             type: object
+ *             required:
+ *               - amount
  *             properties:
- *               accountNumber:
- *                 type: string
- *                 example: "1234567890"
  *               amount:
  *                 type: integer
  *                 example: 500
@@ -41,7 +42,7 @@ const router = express.Router();
  *       200:
  *         description: Money deposited successfully
  *       400:
- *         description: Invalid amount or account number
+ *         description: Invalid amount
  *       401:
  *         description: Unauthorized
  *       404:
@@ -50,11 +51,12 @@ const router = express.Router();
  *         description: Deposit failed
  */
 
+
 /**
  * @swagger
  * /api/transactions/withdraw:
  *   post:
- *     summary: Withdraw money from an account
+ *     summary: Withdraw money from logged-in user's account
  *     tags: [Transactions]
  *     security:
  *       - cookieAuth: []
@@ -64,10 +66,9 @@ const router = express.Router();
  *         application/json:
  *           schema:
  *             type: object
+ *             required:
+ *               - amount
  *             properties:
- *               accountNumber:
- *                 type: string
- *                 example: "1234567890"
  *               amount:
  *                 type: integer
  *                 example: 200
@@ -84,11 +85,12 @@ const router = express.Router();
  *         description: Withdrawal failed
  */
 
+
 /**
  * @swagger
  * /api/transactions/transfer:
  *   post:
- *     summary: Transfer money between bank accounts
+ *     summary: Transfer money from logged-in user's account
  *     tags: [Transactions]
  *     security:
  *       - cookieAuth: []
@@ -98,10 +100,10 @@ const router = express.Router();
  *         application/json:
  *           schema:
  *             type: object
+ *             required:
+ *               - receiverAccountNumber
+ *               - amount
  *             properties:
- *               senderAccountNumber:
- *                 type: string
- *                 example: "1234567890"
  *               receiverAccountNumber:
  *                 type: string
  *                 example: "0987654321"
@@ -121,11 +123,12 @@ const router = express.Router();
  *         description: Transfer failed
  */
 
+
 /**
  * @swagger
  * /api/transactions/history:
  *   get:
- *     summary: Get transaction history
+ *     summary: Get logged-in user's transaction history
  *     tags: [Transactions]
  *     security:
  *       - cookieAuth: []
@@ -140,12 +143,14 @@ const router = express.Router();
  *         description: Failed to fetch transaction history
  */
 
+
 // Deposit money
 router.post(
     "/deposit",
     authMiddleware,
     transactionController.depositMoney
 );
+
 
 // Withdraw money
 router.post(
@@ -154,6 +159,7 @@ router.post(
     transactionController.withdrawMoney
 );
 
+
 // Transfer money
 router.post(
     "/transfer",
@@ -161,11 +167,13 @@ router.post(
     transactionController.transferMoney
 );
 
+
 // Get transaction history
 router.get(
     "/history",
     authMiddleware,
     transactionController.getTransactionHistory
 );
+
 
 module.exports = router;

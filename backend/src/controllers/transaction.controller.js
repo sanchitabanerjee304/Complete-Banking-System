@@ -3,20 +3,17 @@ const mongoose = require("mongoose");
 const accountModel = require("../models/account.model");
 const transactionModel = require("../models/transaction.model");
 
+
 // DEPOSIT MONEY
 async function depositMoney(req, res) {
     let session;
 
     try {
-        const { accountNumber, amount } = req.body;
+        const { amount } = req.body;
 
-        if (
-            !accountNumber ||
-            !Number.isSafeInteger(amount) ||
-            amount <= 0
-        ) {
+        if (!Number.isSafeInteger(amount) || amount <= 0) {
             return res.status(400).json({
-                message: "Enter a valid account number and positive integer amount"
+                message: "Enter a valid positive integer amount"
             });
         }
 
@@ -25,7 +22,6 @@ async function depositMoney(req, res) {
 
         const account = await accountModel.findOneAndUpdate(
             {
-                accountNumber,
                 user: req.user._id
             },
             {
@@ -93,15 +89,11 @@ async function withdrawMoney(req, res) {
     let session;
 
     try {
-        const { accountNumber, amount } = req.body;
+        const { amount } = req.body;
 
-        if (
-            !accountNumber ||
-            !Number.isSafeInteger(amount) ||
-            amount <= 0
-        ) {
+        if (!Number.isSafeInteger(amount) || amount <= 0) {
             return res.status(400).json({
-                message: "Enter a valid account number and positive integer amount"
+                message: "Enter a valid positive integer amount"
             });
         }
 
@@ -110,7 +102,6 @@ async function withdrawMoney(req, res) {
 
         const account = await accountModel.findOneAndUpdate(
             {
-                accountNumber,
                 user: req.user._id,
                 balance: { $gte: amount }
             },
@@ -127,7 +118,6 @@ async function withdrawMoney(req, res) {
 
         if (!account) {
             const existingAccount = await accountModel.findOne({
-                accountNumber,
                 user: req.user._id
             }).session(session);
 
@@ -190,36 +180,24 @@ async function transferMoney(req, res) {
     let session;
 
     try {
-        const {
-            senderAccountNumber,
-            receiverAccountNumber,
-            amount
-        } = req.body;
+        const { receiverAccountNumber, amount } = req.body;
 
         if (
-            !senderAccountNumber ||
             !receiverAccountNumber ||
             !Number.isSafeInteger(amount) ||
             amount <= 0
         ) {
             return res.status(400).json({
-                message: "Enter valid account numbers and positive integer amount"
-            });
-        }
-
-        if (senderAccountNumber === receiverAccountNumber) {
-            return res.status(400).json({
-                message: "Sender and receiver cannot be the same"
+                message: "Enter a valid receiver account number and positive integer amount"
             });
         }
 
         session = await mongoose.startSession();
         session.startTransaction();
 
-        // Deduct money from sender
+        // Deduct money from logged-in user's account
         const sender = await accountModel.findOneAndUpdate(
             {
-                accountNumber: senderAccountNumber,
                 user: req.user._id,
                 balance: { $gte: amount }
             },
@@ -236,20 +214,23 @@ async function transferMoney(req, res) {
 
         if (!sender) {
             const existingSender = await accountModel.findOne({
-                accountNumber: senderAccountNumber,
                 user: req.user._id
             }).session(session);
 
             await session.abortTransaction();
 
-            return res.status(existingSender ? 400 : 404).json({
-                message: existingSender
-                    ? "Insufficient balance"
-                    : "Sender account not found"
+            if (!existingSender) {
+                return res.status(404).json({
+                    message: "Sender account not found"
+                });
+            }
+
+            return res.status(400).json({
+                message: "Insufficient balance"
             });
         }
 
-        // Add money to receiver
+        // Add money to receiver's account
         const receiver = await accountModel.findOneAndUpdate(
             {
                 accountNumber: receiverAccountNumber
@@ -273,7 +254,16 @@ async function transferMoney(req, res) {
             });
         }
 
-        // Create transfer record
+        // Prevent transfer to own account
+        if (sender._id.equals(receiver._id)) {
+            await session.abortTransaction();
+
+            return res.status(400).json({
+                message: "Sender and receiver cannot be the same"
+            });
+        }
+
+        // Create transfer transaction record
         const [transaction] = await transactionModel.create(
             [
                 {
@@ -287,7 +277,7 @@ async function transferMoney(req, res) {
             { session }
         );
 
-        // Commit all operations
+        // Save all changes permanently
         await session.commitTransaction();
 
         return res.status(200).json({
@@ -356,6 +346,7 @@ async function getTransactionHistory(req, res) {
 }
 
 
+// EXPORT ALL FUNCTIONS
 module.exports = {
     depositMoney,
     withdrawMoney,
