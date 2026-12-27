@@ -1,133 +1,128 @@
-# VaultIQ — Full-Stack Banking System
+# VaultIQ — Complete Banking System
 
-VaultIQ is a full-stack banking simulation application that allows users
-to create accounts, securely manage their balance, transfer money, and
-track their transactions.
+A full-stack banking application built using the MERN stack. VaultIQ simulates digital banking operations, allowing users to securely manage accounts, perform transactions, and monitor their financial activity.
 
-The project focuses on secure authentication, RESTful APIs, database
-transactions, and frontend-backend integration.
+**Live Backend:** [VaultIQ API](https://vaultiq-backend-iopx.onrender.com)
+
+> VaultIQ is an educational banking simulation. It does not handle real money or connect to real banking institutions.
 
 ## Features
 
+### Authentication
 - User registration and login
 - JWT-based authentication
+- Password hashing using bcrypt
 - Protected routes
+- Secure logout
+
+### Banking Operations
 - Automatic bank account number generation
-- Available balance display
-- Money deposit and withdrawal
-- Money transfer between registered accounts
-- Insufficient balance validation
-- Prevention of self-transfers
+- Account balance management
+- Deposit money
+- Withdraw money
+- Transfer money between accounts
 - Transaction history
-- Forgot and reset password functionality
-- Swagger API documentation
-- Responsive user interface
+- Transaction input validation
+
+### Dashboard
+- User account information
+- Account balance display
+- Navigation between banking services
+- Transaction monitoring
 
 ## Tech Stack
 
-### Frontend
-- React.js
-- Vite
-- Tailwind CSS
-- React Router DOM
-- Axios
-- Lucide React
-
-### Backend
-- Node.js
-- Express.js
-- MongoDB
-- Mongoose
-- JWT
-- Swagger
-
-## Project Structure
-
-```text
-VaultIQ/
-├── backend/
-│   ├── src/
-│   │   ├── controllers/
-│   │   ├── middlewares/
-│   │   ├── models/
-│   │   ├── routes/
-│   │   ├── db/
-│   │   └── app.js
-│   ├── server.js
-│   ├── package.json
-│   └── package-lock.json
-│
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── package.json
-│   └── vite.config.js
-│
-└── README.md
-```
+| Layer | Technology |
+|---|---|
+| Frontend | React.js |
+| Styling | Tailwind CSS |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas |
+| Authentication | JSON Web Tokens, bcrypt |
+| Version Control | Git, GitHub |
+| Deployment | Render, Vercel |
 
 ## System Architecture
 
 ```text
-React Frontend
-      |
-      | HTTP Requests
-      v
-Express REST API
-      |
-      | JWT Authentication
-      v
-Controllers and Business Logic
-      |
-      | Mongoose
-      v
-MongoDB Database
+┌──────────────────────────┐
+│     React Frontend       │
+│  Dashboard & Banking UI  │
+└────────────┬─────────────┘
+             │ REST API
+             ▼
+┌──────────────────────────┐
+│   Node.js + Express.js   │
+│ Authentication & Banking │
+│         Logic            │
+└────────────┬─────────────┘
+             │ Mongoose
+             ▼
+┌──────────────────────────┐
+│      MongoDB Atlas       │
+│ Users, Accounts and      │
+│ Transactions             │
+└──────────────────────────┘
 ```
 
-## Database Models
+## Project Structure
 
-### User
-Stores registered user information and authentication details.
+```text
+Complete-Banking-System/
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   └── services/
+│   ├── server.js
+│   └── package.json
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── App.jsx
+│   └── package.json
+│
+├── .gitignore
+└── README.md
+```
 
-### Account
-Stores the user's bank account number and available balance.
+## Getting Started
 
-### Transaction
-Stores deposit, withdrawal, and transfer records, including transaction
-amount, account references, status, and timestamps.
+### Prerequisites
 
-## API Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | /api/transactions/deposit | Deposit money |
-| POST | /api/transactions/withdraw | Withdraw money |
-| POST | /api/transactions/transfer | Transfer money |
-| GET | /api/transactions/history | Get transaction history |
-
-## Installation and Setup
+- Node.js and npm
+- MongoDB Atlas account
+- Git
 
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
-cd VaultIQ
+git clone https://github.com/sanchitabanerjee304/Complete-Banking-System.git
+cd Complete-Banking-System
 ```
 
-### 2. Setup the backend
+### 2. Backend setup
 
 ```bash
 cd backend
 npm install
 ```
 
-Create a `.env` file inside the backend folder and configure the
-environment variables required by your application.
+Create a `.env` file and configure the required environment variables:
+
+```env
+PORT=3000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_secure_jwt_secret
+```
+
+Add any additional environment variables required by your email service.
 
 Start the backend:
 
@@ -135,63 +130,65 @@ Start the backend:
 npm run dev
 ```
 
-The backend runs locally on:
-
-```text
-http://localhost:3000
-```
-
-### 3. Setup the frontend
+### 3. Frontend setup
 
 Open another terminal:
 
 ```bash
 cd frontend
 npm install
+```
+
+Configure the frontend API URL according to your environment, then run:
+
+```bash
 npm run dev
 ```
 
-Configure the frontend API URL if required by your local environment.
+## Deployment
 
-## Security and Transaction Management
+| Service | Platform |
+|---|---|
+| Frontend | Vercel |
+| Backend | Render |
+| Database | MongoDB Atlas |
 
-VaultIQ implements:
-
-- JWT authentication for protected banking operations.
-- Server-side validation of transaction amounts.
-- Account ownership verification.
-- Insufficient balance checks before withdrawal and transfer.
-- MongoDB sessions and transactions to maintain data consistency.
-- Transaction rollback when an operation fails.
-
-## Future Improvements
-
-- Google OAuth authentication
-- User profile management
-- Email transaction notifications
-- Transaction search and filtering
-- Monthly spending analytics
-- Docker containerization
-- Cloud deployment
-- Automated API testing
+The frontend communicates with the deployed Express backend, which connects to MongoDB Atlas for persistent data storage.
 
 ## Learning Outcomes
 
-Through this project, I gained practical experience in:
+This project helped me gain practical experience in:
 
-- Building full-stack web applications.
-- Designing RESTful APIs.
-- Implementing authentication and authorization.
-- Working with MongoDB relationships.
-- Handling atomic database transactions.
-- Integrating React with an Express backend.
-- Managing Git and GitHub repositories.
+- Building a complete full-stack application
+- Designing backend APIs
+- Implementing authentication and protected routes
+- Working with MongoDB and Mongoose
+- Connecting frontend and backend applications
+- Managing environment variables
+- Debugging deployment and database connection issues
+- Deploying cloud-based applications
 
-## Disclaimer
+## Future Improvements
 
-VaultIQ is an educational banking simulation project. It does not
-process real money or connect to actual banking systems.
+- Google authentication
+- Account statements
+- Recurring deposits and fixed deposits
+- Loan management
+- UPI simulation
+- Docker containerization
+- Automated testing
+- CI/CD pipeline
+
+## Author
+
+**Sanchita Banerjee**
+
+B.Tech Computer Science and Engineering  
+MCKV Institute of Engineering
+
+- [GitHub](https://github.com/sanchitabanerjee304)
+- [LinkedIn](https://www.linkedin.com/in/sanchita-banerjee-05b477333/)
 
 ---
 
-Developed by **Sanchita Banerjee**
+If you find this project useful, consider giving it a star! ⭐
